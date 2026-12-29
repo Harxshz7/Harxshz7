@@ -1,5 +1,4 @@
 import fs from 'node:fs';
-import sharp from 'sharp';
 import subsetFont from 'subset-font';
 import * as icons from 'simple-icons';
 
@@ -10,23 +9,35 @@ const sample = !fs.existsSync(here('data/github.json'));
 
 function sampleData() {
   const start = Date.UTC(2026, 0, 4);
-  const weeks = Array.from({ length: 52 }, (_, w) => ({ contributionDays: Array.from({ length: 7 }, (_, d) => {
-    const n = (w * 7 + d * 5) % 11, c = n > 6 ? 0 : n;
-    return { date: new Date(start + (w * 7 + d) * 864e5).toISOString().slice(0, 10), contributionCount: c,
-      contributionLevel: ['NONE','FIRST_QUARTILE','SECOND_QUARTILE','THIRD_QUARTILE','FOURTH_QUARTILE'][Math.min(4, Math.ceil(c / 2))] };
-  }) }));
+  const weeks = Array.from({ length: 52 }, (_, w) => ({
+    contributionDays: Array.from({ length: 7 }, (_, d) => {
+      const n = (w * 7 + d * 5) % 11, c = n > 6 ? 0 : n;
+      return {
+        date: new Date(start + (w * 7 + d) * 864e5).toISOString().slice(0, 10), contributionCount: c,
+        contributionLevel: ['NONE', 'FIRST_QUARTILE', 'SECOND_QUARTILE', 'THIRD_QUARTILE', 'FOURTH_QUARTILE'][Math.min(4, Math.ceil(c / 2))]
+      };
+    })
+  }));
   const total = weeks.flatMap(w => w.contributionDays).reduce((a, d) => a + d.contributionCount, 0);
   const lang = (name, color, size) => ({ size, node: { name, color } });
-  return { followers: { totalCount: 5 }, pullRequests: { totalCount: 12 }, issues: { totalCount: 4 },
+  return {
+    followers: { totalCount: 5 }, pullRequests: { totalCount: 12 }, issues: { totalCount: 4 },
     contributionsCollection: { totalCommitContributions: 300, contributionCalendar: { totalContributions: total, weeks } },
-    repositories: { totalCount: 20, nodes: [{ name: '', stargazerCount: 3, languages: { edges: [
-      lang('Java', '#b07219', 40), lang('TypeScript', '#3178c6', 30), lang('Python', '#3572A5', 20), lang('CSS', '#663399', 10)] } }] } };
+    repositories: {
+      totalCount: 20, nodes: [{
+        name: '', stargazerCount: 3, languages: {
+          edges: [
+            lang('Java', '#b07219', 40), lang('TypeScript', '#3178c6', 30), lang('Python', '#3572A5', 20), lang('CSS', '#663399', 10)]
+        }
+      }]
+    }
+  };
 }
 const data = sample ? sampleData() : JSON.parse(fs.readFileSync(here('data/github.json')));
 
 const themes = {
-  light: { card: '#FBF3EC', border: '#EAD3CC', text: '#1E0B0C', dim: '#7A5E5A', sq: ['#F1E2DD','#F7C6BF','#F08A80','#E1141A','#9A0B10'] },
-  dark: { card: '#140A0B', border: '#2E1A1C', text: '#FBF3EC', dim: '#A98F8B', sq: ['#24100F','#5A0D12','#9A1218','#E1141A','#FF5A5E'] }
+  light: { card: '#FBF3EC', border: '#EAD3CC', text: '#1E0B0C', dim: '#7A5E5A', sq: ['#F1E2DD', '#F7C6BF', '#F08A80', '#E1141A', '#9A0B10'] },
+  dark: { card: '#140A0B', border: '#2E1A1C', text: '#FBF3EC', dim: '#A98F8B', sq: ['#24100F', '#5A0D12', '#9A1218', '#E1141A', '#FF5A5E'] }
 };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const sq = (x, y, s, fill, delay, cls = 'p') => `<rect x="${x}" y="${y}" width="${s}" height="${s}" rx="${s / 5}" fill="${fill}"${delay == null ? '' : ` class="${cls}" style="animation-delay:${delay.toFixed(2)}s"`}/>`;
@@ -53,18 +64,7 @@ async function save(file, w, h, t, body, label) {
 }
 
 // 5x7 pixel font, rows as 5-bit numbers
-const glyphs = { A:[14,17,17,31,17,17,17], B:[30,17,17,30,17,17,30], C:[14,17,16,16,16,17,14], D:[30,17,17,17,17,17,30], E:[31,16,16,30,16,16,31], F:[31,16,16,30,16,16,16], G:[14,17,16,23,17,17,15], H:[17,17,17,31,17,17,17], I:[14,4,4,4,4,4,14], J:[7,2,2,2,2,18,12], K:[17,18,20,24,20,18,17], L:[16,16,16,16,16,16,31], M:[17,27,21,21,17,17,17], N:[17,25,21,19,17,17,17], O:[14,17,17,17,17,17,14], P:[30,17,17,30,16,16,16], Q:[14,17,17,17,21,18,13], R:[30,17,17,30,20,18,17], S:[15,16,16,14,1,1,30], T:[31,4,4,4,4,4,4], U:[17,17,17,17,17,17,14], V:[17,17,17,17,17,10,4], W:[17,17,17,21,21,27,17], X:[17,17,10,4,10,17,17], Y:[17,17,10,4,4,4,4], Z:[31,1,2,4,8,16,31] };
-
-async function face(mode) {
-  const file = here('photo.jpg');
-  if (!fs.existsSync(file)) return Array.from({ length: 1600 }, (_, i) => {
-    const x = i % 40, y = Math.floor(i / 40);
-    return (y >= 6 && y < 34 && ((x >= 8 && x < 14) || (x >= 26 && x < 32))) || (y >= 17 && y < 23 && x >= 14 && x < 26) ? 4 : 0;
-  });
-  const { data: px } = await sharp(fs.readFileSync(file)).rotate().resize(40, 40, { fit: 'cover', position: 'attention' }).flatten({ background: '#fff' }).greyscale().normalise().toColourspace('b-w').raw().toBuffer({ resolveWithObject: true });
-  const bg = (px[0] + px[39]) / 2;
-  return [...px].map(v => Math.abs(v - bg) < 18 ? 0 : 1 + Math.min(6, Math.floor((mode === 'light' ? 255 - v : v) / 256 * 7)));
-}
+const glyphs = { A: [14, 17, 17, 31, 17, 17, 17], B: [30, 17, 17, 30, 17, 17, 30], C: [14, 17, 16, 16, 16, 17, 14], D: [30, 17, 17, 17, 17, 17, 30], E: [31, 16, 16, 30, 16, 16, 31], F: [31, 16, 16, 30, 16, 16, 16], G: [14, 17, 16, 23, 17, 17, 15], H: [17, 17, 17, 31, 17, 17, 17], I: [14, 4, 4, 4, 4, 4, 14], J: [7, 2, 2, 2, 2, 18, 12], K: [17, 18, 20, 24, 20, 18, 17], L: [16, 16, 16, 16, 16, 16, 31], M: [17, 27, 21, 21, 17, 17, 17], N: [17, 25, 21, 19, 17, 17, 17], O: [14, 17, 17, 17, 17, 17, 14], P: [30, 17, 17, 30, 16, 16, 16], Q: [14, 17, 17, 17, 21, 18, 13], R: [30, 17, 17, 30, 20, 18, 17], S: [15, 16, 16, 14, 1, 1, 30], T: [31, 4, 4, 4, 4, 4, 4], U: [17, 17, 17, 17, 17, 17, 14], V: [17, 17, 17, 17, 17, 10, 4], W: [17, 17, 17, 21, 21, 27, 17], X: [17, 17, 10, 4, 10, 17, 17], Y: [17, 17, 10, 4, 4, 4, 4], Z: [31, 1, 2, 4, 8, 16, 31] };
 
 const days = data.contributionsCollection.contributionCalendar.weeks.flatMap(w => w.contributionDays);
 let run = [], best = [];
@@ -79,19 +79,17 @@ for (const [mode, t] of Object.entries(themes)) {
   const title = s => tx(32, 48, s, 24, t.text);
 
   // header
-  const shades = mode === 'light' ? ['#F7C6BF','#F3A79E','#F08A80','#E9504E','#E1141A','#9A0B10','#5A0D12'] : ['#5A0D12','#9A0B10','#E1141A','#FF5A5E','#F08A80','#F7C6BF','#FBF3EC'];
-  if (!fs.existsSync(here('photo.jpg'))) shades[3] = t.sq[3];
-  let b = (await face(mode)).map((v, n) => sq(30 + (n % 40) * 9, 30 + Math.floor(n / 40) * 9, 8, v ? shades[v - 1] : t.sq[0], (n % 40 + Math.floor(n / 40)) * .03)).join('');
-  const name = [...cfg.name.toUpperCase()], cols = name.length * 6 + 1, c = Math.min(22, Math.floor(820 / cols)), left = 420;
+  let b = '';
+  const name = [...cfg.name.toUpperCase()], cols = name.length * 6 + 1, c = Math.min(26, Math.floor(1160 / cols)), left = Math.round((1280 - (cols * c - 3)) / 2), topY = 64;
   for (let x = 0; x < cols; x++) for (let y = 0; y < 9; y++) {
-    b += sq(left + x * c, 60 + y * c, c - 3, t.sq[(x * 7 + y * 3 + x * y) % 5 % 2]);
+    b += sq(left + x * c, topY + y * c, c - 3, t.sq[(x * 7 + y * 3 + x * y) % 5 % 2]);
     const g = glyphs[name[Math.floor((x - 1) / 6)]], col = (x - 1) % 6;
     if (x > 0 && y > 0 && y < 8 && col < 5 && g && (g[y - 1] >> (4 - col)) & 1) {
-      b += sq(left + x * c, 60 + y * c, c - 3, t.sq[4], 1 + x * .05) + sq(left + x * c, 60 + y * c, c - 3, t.sq[4], 4 + x * .05, 's');
+      b += sq(left + x * c, topY + y * c, c - 3, t.sq[4], 1 + x * .05) + sq(left + x * c, topY + y * c, c - 3, t.sq[4], 4 + x * .05, 's');
     }
   }
-  b += tx(left, 320, cfg.role, 30, t.text) + tx(left, 362, cfg.location, 22, t.dim);
-  await S('header', 1280, 420, b, `${cfg.name}, ${cfg.role}, ${cfg.location}`);
+  b += tx(640, 355, cfg.role, 30, t.text, 'text-anchor="middle"') + tx(640, 395, cfg.location, 22, t.dim, 'text-anchor="middle"');
+  await S('header', 1280, 440, b, `${cfg.name}, ${cfg.role}, ${cfg.location}`);
 
   // about
   b = title('git log --graph') + `<line x1="46" y1="84" x2="46" y2="${84 + (cfg.about.length - 1) * 48}" stroke="${t.sq[2]}" stroke-width="3"/>`;
@@ -135,7 +133,7 @@ for (const [mode, t] of Object.entries(themes)) {
   await S('languages', 630, 400, b, 'Languages: ' + parts.map(p => `${p.n} ${p.k}%`).join(', '));
 
   // streak
-  const levels = ['NONE','FIRST_QUARTILE','SECOND_QUARTILE','THIRD_QUARTILE','FOURTH_QUARTILE'];
+  const levels = ['NONE', 'FIRST_QUARTILE', 'SECOND_QUARTILE', 'THIRD_QUARTILE', 'FOURTH_QUARTILE'];
   b = title('Streak') + note(1280);
   data.contributionsCollection.contributionCalendar.weeks.forEach((w, x) => w.contributionDays.forEach(d => {
     const y = new Date(d.date + 'T00:00:00Z').getUTCDay(), at = best.indexOf(d);
@@ -149,13 +147,13 @@ for (const [mode, t] of Object.entries(themes)) {
   });
   await S('streak', 1280, 260, b, `Longest streak ${best.length} days, current ${cur.length} days`);
 
-  await S('projects', 1280, 80, title('Projects') + [0,1,2,3,4].map(n => sq(1130 + n * 24, 30, 20, t.sq[n], n * .2)).join(''), 'Projects');
+  await S('projects', 1280, 80, title('Projects') + [0, 1, 2, 3, 4].map(n => sq(1130 + n * 24, 30, 20, t.sq[n], n * .2)).join(''), 'Projects');
   for (const [n, p] of cfg.projects.entries()) {
     const lang = repos.find(r => r.name === p.repo)?.primaryLanguage;
     const lines = p.text.match(/.{1,48}(\s|$)/g);
     b = tx(32, 50, p.name, 28, t.text) + lines.map((l, k) => tx(32, 92 + k * 28, l.trim(), 19, t.dim)).join('');
     if (lang) b += sq(32, 177, 16, lang.color || t.dim) + tx(56, 191, lang.name, 16, t.text);
-    b += tx(598, 191, p.tags.join(' / '), 16, t.sq[3], 'text-anchor="end"') + [0,1,2,3,4].map(k => sq(490 + k * 22, 32, 18, t.sq[k], k * .2 + n * .2)).join('');
+    b += tx(598, 191, p.tags.join(' / '), 16, t.sq[3], 'text-anchor="end"') + [0, 1, 2, 3, 4].map(k => sq(490 + k * 22, 32, 18, t.sq[k], k * .2 + n * .2)).join('');
     await S(`project-${n}`, 630, 220, b, `${p.name}: ${p.text}`);
   }
   for (const [label, url] of Object.entries(cfg.links)) if (url)
