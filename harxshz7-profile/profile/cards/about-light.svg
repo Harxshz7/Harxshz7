@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="300" viewBox="0 0 1280 300">
+<style>
+@keyframes pop{0%{opacity:0;transform:scale(.2)}70%{opacity:1;transform:scale(1.08)}100%{opacity:1;transform:scale(1)}}
+@keyframes cycle{0%,80%{opacity:1}100%{opacity:0}}
+.sq,.blk,.tl{animation:pop .45s ease-out both, cycle 13s ease-in-out infinite;transform-origin:center}
+@media(prefers-reduced-motion:reduce){.sq,.blk,.tl{animation:none;opacity:1}}
+</style>
+<rect width="1280" height="300" rx="18" fill="#FBF3EC" stroke="#EAD3CC" stroke-width="2"/>
+<text x="40" y="38" font-family="ui-monospace,monospace" font-size="16" fill="#E1141A">$ git log --oneline --graph</text>
+<text x="70" y="75" font-family="ui-monospace,monospace" font-size="15" fill="#7A5E5A" class="blk" style="animation-delay:0s">* buildin</text>
+<text x="160" y="75" font-family="ui-monospace,monospace" font-size="15" fill="#1E0B0C" class="blk" style="animation-delay:0.08s">building CompliAI – industrial approvals &amp; compliance platform (HEAD → main)</text>
+<text x="1080" y="75" font-family="ui-monospace,monospace" font-size="13" fill="#7A5E5A" class="blk" style="animation-delay:0.12s">2026-12</text><text x="70" y="125" font-family="ui-monospace,monospace" font-size="15" fill="#7A5E5A" class="blk" style="animation-delay:0.35s">* learnin</text>
+<text x="160" y="125" font-family="ui-monospace,monospace" font-size="15" fill="#1E0B0C" class="blk" style="animation-delay:0.43s">learning advanced Spring Boot + FastAPI AI integrations</text>
+<text x="1080" y="125" font-family="ui-monospace,monospace" font-size="13" fill="#7A5E5A" class="blk" style="animation-delay:0.47s">2026-11</text><text x="70" y="175" font-family="ui-monospace,monospace" font-size="15" fill="#7A5E5A" class="blk" style="animation-delay:0.7s">* shipped</text>
+<text x="160" y="175" font-family="ui-monospace,monospace" font-size="15" fill="#1E0B0C" class="blk" style="animation-delay:0.7799999999999999s">shipped 43k-line vanilla JS admin panel for co-operative society</text>
+<text x="1080" y="175" font-family="ui-monospace,monospace" font-size="13" fill="#7A5E5A" class="blk" style="animation-delay:0.82s">2026-10</text><text x="70" y="225" font-family="ui-monospace,monospace" font-size="15" fill="#7A5E5A" class="blk" style="animation-delay:1.0499999999999998s">* started</text>
+<text x="160" y="225" font-family="ui-monospace,monospace" font-size="15" fill="#1E0B0C" class="blk" style="animation-delay:1.13s">started BCA at Tunga Mahavidyalaya · Kuvempu University</text>
+<text x="1080" y="225" font-family="ui-monospace,monospace" font-size="13" fill="#7A5E5A" class="blk" style="animation-delay:1.17s">2023-08</text>
+<line x1="52" y1="55" x2="52" y2="245" stroke="#F08A80" stroke-width="2" stroke-dasharray="3 4"/>
+</svg>

@@ -1,0 +1,17 @@
+{
+ "user": "Harxshz7", "name": "HARSHA", "role": "Full stack developer", "location": "Bengaluru, India",
+ "about": [
+  ["building clip-it-up: long videos into vertical shorts", "now"],
+  ["learning full-stack Java as an intern at JSpiders", "now"],
+  ["built an admin panel and CMS for a co-operative society", "internship"],
+  ["started BCA at Tunga Mahavidyalaya, Thirthahalli", "2023"]
+ ],
+ "stack": ["Java","Spring Boot","Python","FastAPI","JavaScript","TypeScript","React","Next.js","React Native","Tailwind CSS","HTML5","CSS","PostgreSQL","Redis","Git","Vite"],
+ "projects": [
+  {"repo":"clip-it-up","name":"clip-it-up","text":"Turns long videos into vertical shorts, with a human-in-the-loop editor.","tags":["AI","video"]},
+  {"repo":"AlgoAdda","name":"AlgoAdda","text":"Marketplace for trading bots with transparent, white-box strategy logic.","tags":["fintech","backtesting"]},
+  {"repo":"KrishiBharat","name":"KrishiBharat","text":"Helps farmers compare markets by what they earn after costs.","tags":["SIH 2026","agritech"]},
+  {"repo":"compliai","name":"CompliAI","text":"Business compliance and government approval workflows, with AI.","tags":["SaaS","AI"]}
+ ],
+ "links": {"GitHub":"https://github.com/Harxshz7","LinkedIn":"","Instagram":"","Email":""}
+}
